@@ -17,18 +17,9 @@ An independent end-to-end data analytics portfolio project using Python, MySQL, 
 
 ## Architecture
 
-```mermaid
-flowchart TD
- A[Source files] --> B[Python profiling and quality assessment]
- B --> C[Cleaning and validated Parquet]
- C --> D[Star schema and MySQL]
- D --> E[SQL analytical exports]
- E --> F[Excel Power Query and dashboards]
- C --> G[Power BI semantic model and DAX]
- E --> G
- F --> H[Cross-platform QA]
- G --> H
-```
+![End-to-end project architecture](assets/architecture.svg)
+
+Python prepares validated data for independent exploratory analysis and the MySQL star schema. SQL exports feed Excel and supplement the Power BI model, which also uses validated star-schema data.
 
 ## Business findings
 
@@ -49,15 +40,15 @@ flowchart TD
 
 Executive Overview; Expenditure Trends; Geography & Category; Customer Intelligence; Data Quality & Governance; Growth & Performance; Product Intelligence; RFM & Segmentation; Retention & Cohorts; Geographic Intelligence.
 
-Final workbook and PBIX are retained locally. Five native Power BI dashboard screenshots are included below. Sanitized Power BI definitions are not included.
+Final workbook and PBIX are retained locally for interactive demonstrations. Excel construction scripts, formulas and Power Query definitions are not included in this repository. Five native Power BI dashboard screenshots are included below. Sanitized Power BI definitions are not included.
 
 ## Quality assurance
 
-The final local audit reported 135 automated checks passed and zero failures on 2 December 2026. The project owner subsequently confirmed nine native Excel/Power BI checks. These are reported historical results, not a fresh execution of this repository. The publishing review remains separate.
+The final local audit reported 135 automated checks passed and zero failures on 2 December 2026. The project owner subsequently confirmed nine native Excel/Power BI checks. These are reported historical results, not a fresh execution of this repository. The separate portfolio passed basic credential screening (19 text files scanned; zero pattern matches). This screening is not a comprehensive security audit.
 
 ## Repository contents and reproduction
 
-`02_Python/` contains selected analysis scripts; `03_SQL/` contains database and analytical scripts; `04_Excel/` contains export preparation; `docs/` explains the model and publishing scope.
+`02_Python/` contains selected analysis scripts; `03_SQL/` contains database and analytical scripts; `04_Excel/` contains export preparation; `docs/` explains the model, reproduction limitations and publishing scope. Install the Python dependencies listed in [`requirements.txt`](requirements.txt); exact original package versions are not recorded.
 
 The scripts preserve the development folder convention and require separately obtained source data and generated intermediate files. This is a source-code portfolio, not a turnkey deployment. See [reproduction notes](docs/reproduction.md). Do not commit source or processed participant data, workbook caches, credentials or local backups.
 

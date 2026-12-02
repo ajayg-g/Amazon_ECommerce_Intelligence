@@ -17,4 +17,4 @@ Extracted from the uploaded final PBIX report definitions. This is structural ev
 
 Total visual objects: **105**.
 
-The PBIX contains an imported DataModel; the Excel workbook contains connections and pivot caches. Neither original binary is included in this publishing addendum. No customer-level rows, connection metadata or raw report JSON are exported. Native Power BI screenshots are not available from these files alone.
+The PBIX contains an imported DataModel; the Excel workbook contains connections and pivot caches. Neither original binary is included in this publishing addendum. No customer-level rows, connection metadata or raw report JSON are exported. Five native screenshots were subsequently captured and are available in [the preview gallery](dashboard-previews.md).

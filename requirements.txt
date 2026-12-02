@@ -1,0 +1,8 @@
+# Dependencies identified in the published Python scripts.
+# Original installed versions were not captured.
+pandas
+numpy
+pyarrow
+matplotlib
+mysql-connector-python
+SQLAlchemy
