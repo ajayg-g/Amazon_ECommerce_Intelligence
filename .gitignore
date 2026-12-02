@@ -1,0 +1,33 @@
+# Local data and generated analytical outputs (publish only reviewed copies)
+/01_Data/
+/07_Documentation/
+*.csv
+*.parquet
+*.xlsx
+*.xlsm
+*.pbix
+*.abf
+*.zip
+# Local Power BI cache and settings
+**/.pbi/
+# Keep report/model source out until explicitly reviewed
+/05_PowerBI/
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/mysql_config.json
+*.pem
+*.key
+*.log
+# Python and IDE local files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+# Backups
+_bak/
+**/backup*/
+**/*_backup*/
