@@ -30,20 +30,23 @@ def main():
     products=agg('product_code',d[d.product_code.notna()]).sort_values(['expenditure_cents','product_code'],ascending=[False,True]); products['cumulative_share_known_pct']=100*products.expenditure_cents.cumsum()/products.expenditure_cents.sum(); save('product_performance',products); save('top_products_by_units',products.nlargest(20,'units'))
     chart('top_products_chart',products.product_code.head(10),products.expenditure_cents.head(10)/100,'Top known product codes')
     c=d.groupby('customer_id').agg(last_purchase=('order_date','max'),first_purchase=('order_date','min'),frequency=('purchase_row_id','size'),active_purchase_days=('order_date','nunique'),monetary_cents=('purchase_value_cents','sum'),units=('quantity','sum')).reset_index()
-    k['repeat_customer_rate_pct']=100*c.active_purchase_days.gt(1).mean()
+    # Repeat-record and repeat-day rates are distinct metrics.
+    k['repeat_customer_rate_pct']=100*c.frequency.gt(1).mean()
+    k['repeat_purchase_day_customer_rate_pct']=100*c.active_purchase_days.gt(1).mean()
     save('executive_kpis',pd.DataFrame(k.items(),columns=['metric','value']))
     ranked=c.sort_values('monetary_cents',ascending=False)
     save('customer_concentration',pd.DataFrame([{'top_customer_pct':pct,'customers':int(np.ceil(len(c)*pct/100)),'expenditure_share_pct':100*ranked.head(int(np.ceil(len(c)*pct/100))).monetary_cents.sum()/k['expenditure_cents']} for pct in [1,5,10,20]]))
     c['recency_days']=(pd.Timestamp('2023-01-01')-c.last_purchase).dt.days
-    for source,target,ascending in [('recency_days','r_score',False),('active_purchase_days','f_score',True),('monetary_cents','m_score',True)]:
+    for source,target,ascending in [('recency_days','r_score',False),('frequency','f_score',True),('monetary_cents','m_score',True)]:
         c[target]=np.ceil(c[source].rank(method='average',pct=True,ascending=ascending)*5).astype(int)
     r,f,m=c.r_score,c.f_score,c.m_score
-    c['segment']=np.select([(r>=4)&(f>=4)&(m>=4),(r<=2)&((f>=4)|(m>=4)),(r>=3)&(f>=4),(r>=4)&(f<=2),r<=2],['Champions','At risk high value/activity','Loyal active','Recent low activity','Inactive'],default='Other')
+    c['segment']=np.select([(r>=4)&(f>=4)&(m>=4),(r<=2)&((f>=4)|(m>=4)),(r>=3)&(f>=4),(r>=4)&(f<=2),r<=2],['Champions','At risk high value/activity','Loyal active','Recent low activity','Low Recency Segment'],default='Other')
     c['inactive_180_days']=c.recency_days.ge(180)
     seg=c.groupby('segment').agg(customers=('customer_id','size'),expenditure_cents=('monetary_cents','sum'),purchase_records=('frequency','sum'),mean_recency_days=('recency_days','mean')).reset_index(); save('rfm_segments',seg)
     # Customer-level file stays local; do not publish respondent IDs.
     save('customer_rfm_PRIVATE',c)
-    save('customer_frequency_distribution',c.groupby('active_purchase_days').size().reset_index(name='customers'))
+    save('customer_frequency_distribution',c.groupby('frequency').size().reset_index(name='customers'))
+    save('customer_purchase_day_distribution',c.groupby('active_purchase_days').size().reset_index(name='customers'))
     save('inactivity_summary',c.groupby('inactive_180_days').agg(customers=('customer_id','size'),expenditure_cents=('monetary_cents','sum')).reset_index())
     seen=set(); previous=set(); retention=[]
     for year,g in d.groupby('year'):
@@ -55,6 +58,6 @@ def main():
     grid=pd.DataFrame([(str(p),i) for p in pd.period_range('2018-01','2022-12',freq='M') if str(p) in sizes.index for i in range(pd.Period('2022-12',freq='M').ordinal-p.ordinal+1)],columns=['cohort','month_index']); cohort=grid.merge(cohort,how='left').fillna({'active_customers':0}); cohort['active_customers']=cohort.active_customers.astype(int); cohort['cohort_size']=cohort.cohort.map(sizes); cohort['retention_pct']=100*cohort.active_customers/cohort.cohort_size; save('monthly_cohort_retention',cohort)
     assert seg.customers.sum()==k['customers'] and seg.expenditure_cents.sum()==k['expenditure_cents']
     assert sum(x['first_observed_customers'] for x in retention)==k['customers']
-    notes='STEP 08: EDA\n'+'\n'.join(f'{a}: {b}' for a,b in k.items())+'\n\nRFM segments:\n'+seg.to_string(index=False)+'\n\nAnnual retention:\n'+pd.DataFrame(retention).to_string(index=False)+'\n\nDefinitions: expenditure is observed participant spending, not Amazon revenue. RFM frequency counts distinct purchase dates; purchase-record frequency is reported separately. Neither measures orders. Cohorts use first observed month, not acquisition date. Inactivity >=180 days at 2023-01-01 is a proxy, not confirmed churn. RFM uses average percentile ranks (ties preserved), with higher scores better. Product concentration excludes missing codes. Customer-level export is private.\nEDA reconciliation: PASS\n'
+    notes='STEP 08: EDA\n'+'\n'.join(f'{a}: {b}' for a,b in k.items())+'\n\nRFM segments:\n'+seg.to_string(index=False)+'\n\nAnnual retention:\n'+pd.DataFrame(retention).to_string(index=False)+'\n\nDefinitions: expenditure is observed participant spending, not Amazon revenue. RFM frequency counts purchase records, matching SQL and Power BI. Distinct active purchase days and repeat-day rates are reported separately. Neither measures orders. Low Recency Segment is not the same as 180-day inactivity. Cohorts use first observed month, not acquisition date. Inactivity >=180 days at 2023-01-01 is a proxy, not confirmed churn. RFM uses average percentile ranks (ties preserved), with higher scores better. Product concentration excludes missing codes. Customer-level export is private.\nEDA reconciliation: PASS\n'
     (OUT/'eda_summary.txt').write_text(notes,encoding='utf-8'); print(notes); print('EDA COMPLETE:',OUT)
 if __name__=='__main__': main()

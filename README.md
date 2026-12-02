@@ -36,6 +36,8 @@ Python prepares validated data for independent exploratory analysis and the MySQ
 - Excel: Power Query, PivotTables, charts, slicers and cohort analysis.
 - Power BI: star schema, DAX, time intelligence, geographic analysis, customer segmentation and interactive filtering.
 
+**Metric definitions:** RFM frequency and the customer frequency distribution use the number of observed purchase records, consistent with the final SQL and Power BI results. Distinct active purchase days are a separate diagnostic metric. Neither measure represents a count of distinct orders. RFM uses a 1 January 2023 reference date; the low-recency segment is not equivalent to the 180-day inactivity flag.
+
 ## Dashboard coverage
 
 Executive Overview; Expenditure Trends; Geography & Category; Customer Intelligence; Data Quality & Governance; Growth & Performance; Product Intelligence; RFM & Segmentation; Retention & Cohorts; Geographic Intelligence.
@@ -44,7 +46,7 @@ Final workbook and PBIX are retained locally for interactive demonstrations. Exc
 
 ## Quality assurance
 
-The final local audit reported 135 automated checks passed and zero failures on 2 December 2026. The project owner subsequently confirmed nine native Excel/Power BI checks. These are reported historical results, not a fresh execution of this repository. The separate portfolio passed basic credential screening (19 text files scanned; zero pattern matches). This screening is not a comprehensive security audit.
+The final local audit reported 135 automated checks passed and zero failures on 2 December 2026. The project owner subsequently confirmed nine native Excel/Power BI checks. These are reported historical results, not a fresh execution of this repository. The published EDA frequency definition was subsequently aligned with the final SQL results and checked against saved customer aggregates; the complete updated pipeline has not been rerun. The separate portfolio passed basic credential screening (19 text files scanned; zero pattern matches). This screening is not a comprehensive security audit.
 
 ## Repository contents and reproduction
 
